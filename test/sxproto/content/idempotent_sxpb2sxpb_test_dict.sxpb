@@ -86,6 +86,10 @@
 ((my_loneof my_nest) (()))
 """)
 
+(loneof_manyof """\
+((my_loneof my_manyof) (()) (key 1) (key 2) 3)
+""")
+
 (loneof_empty_nest """\
 ((my_loneof my_nest) (""))
 """)

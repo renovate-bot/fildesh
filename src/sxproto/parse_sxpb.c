@@ -810,13 +810,41 @@ parse_field_FildeshSxpbInfo(
   }
   skip_separation(in, info);
 
+  if (nesting_depth == 3) {
+    if (schema) {
+      assert(!field);
+      putc_FildeshO(oslice, '\0');
+      oslice->size -= 1;
+      field = subfield_of_FildeshSxprotoField(schema, oslice->at);
+      if (!field) {
+        syntax_error(info, "Unrecognized loneof name.");
+        return false;
+      }
+      schema = field;
+      field = NULL;
+    }
+    p_it = insert_next_FildeshSxpb(
+        sxpb, p_it, FildeshSxprotoFieldKind_LONEOF, oslice, info);
+    if (nullish_FildeshSxpbIT(p_it)) {
+      return false;
+    }
+    loneof_value_on = true;
+    p_it.cons_id = p_it.elem_id;
+    p_it.elem_id = ~(FildeshSxpb_id)0;
+    if (!parse_name_FildeshSxpbInfo(
+            info, in, oslice, &nesting_depth,
+            FildeshSxprotoFieldKind_LONEOF)) {
+      return false;
+    }
+    skip_separation(in, info);
+  }
+
   if (nesting_depth == 0) {
     if (oslice->size == 0) {
       field_kind = FildeshSxprotoFieldKind_MESSAGE;
       field = schema;
     }
     else if (parent_kind == FildeshSxprotoFieldKind_NEST) {
-      /* Fields within NEST are always NEST kind, even with "" prefix. */
       field_kind = FildeshSxprotoFieldKind_NEST;
     }
     else if (peek_bytestring_FildeshX(in, fildesh_bytestrlit("\"\""))) {
@@ -840,50 +868,6 @@ parse_field_FildeshSxpbInfo(
   }
   else if (nesting_depth == 5) {
     field_kind = FildeshSxprotoFieldKind_DICT;
-  }
-  else {
-    assert(nesting_depth == 3);
-    field_kind = FildeshSxprotoFieldKind_LONEOF;
-    if (schema) {
-      assert(!field);
-      putc_FildeshO(oslice, '\0');
-      oslice->size -= 1;
-      field = subfield_of_FildeshSxprotoField(schema, oslice->at);
-      if (!field) {
-        syntax_error(info, "Unrecognized loneof name.");
-        return false;
-      }
-      schema = field;
-      field = NULL;
-    }
-    p_it = insert_next_FildeshSxpb(sxpb, p_it, field_kind, oslice, info);
-    if (nullish_FildeshSxpbIT(p_it)) {
-      return false;
-    }
-    loneof_value_on = true;
-    p_it.cons_id = p_it.elem_id;
-    p_it.elem_id = ~(FildeshSxpb_id)0;
-    if (!parse_name_FildeshSxpbInfo(
-            info, in, oslice, &nesting_depth,
-            FildeshSxprotoFieldKind_LONEOF)) {
-      return false;
-    }
-    skip_separation(in, info);
-    if (nesting_depth == 1) {
-      field_kind = FildeshSxprotoFieldKind_ARRAY;
-    }
-    else if (nesting_depth == 4) {
-      field_kind = FildeshSxprotoFieldKind_NEST;
-    }
-    else if (nesting_depth == 5) {
-      field_kind = FildeshSxprotoFieldKind_DICT;
-    }
-    else if (peek_chars_FildeshX(in, "()")) {
-      field_kind = FildeshSxprotoFieldKind_MESSAGE;
-    }
-    else {
-      field_kind = FildeshSxprotoFieldKind_LITERAL;
-    }
   }
   assert(field_kind != FildeshSxprotoFieldKind_UNKNOWN);
 

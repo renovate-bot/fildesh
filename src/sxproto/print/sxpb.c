@@ -101,15 +101,11 @@ write_sxpb_manyof_entry_FildeshO(
     FildeshO* out,
     const FildeshSxpb* sxpb,
     FildeshSxpbIT it,
-    bool first)
+    bool value_name_on)
 {
   const FildeshSxprotoValue* const e = &(*sxpb->values)[id_of_FildeshSxpbIT(it)];
   const char* const name = name_at_FildeshSxpb(sxpb, it);
-  const bool value_name_on = (
-      first && (!name || name[0] == '\0') &&
-      it.cons_id == top_of_FildeshSxpb(sxpb).cons_id);
-
-  if (value_name_on) {
+  if (value_name_on && (!name || name[0] == '\0')) {
     putstrlit_FildeshO(out, "(value");
     write_sxpb_field_body_FildeshO(out, sxpb, it, e->field_kind);
     putc_FildeshO(out, ')');
@@ -183,6 +179,10 @@ write_sxpb_entries_FildeshO(
     bool separate_prefix_on,
     FildeshSxprotoFieldKind parent_kind)
 {
+  const bool first_value_name_on = (
+      parent_kind == FildeshSxprotoFieldKind_MANYOF &&
+      (fildesh_nullid(it.elem_id) ||
+       (*sxpb->values)[it.cons_id].field_kind == FildeshSxprotoFieldKind_LONEOF));
   bool first = true;
   for (it = first_at_FildeshSxpb(sxpb, it);
        !nullish_FildeshSxpbIT(it);
@@ -196,7 +196,8 @@ write_sxpb_entries_FildeshO(
         write_sxpb_array_entry_FildeshO(out, sxpb, it);
         break;
       case FildeshSxprotoFieldKind_MANYOF:
-        write_sxpb_manyof_entry_FildeshO(out, sxpb, it, first);
+        write_sxpb_manyof_entry_FildeshO(
+            out, sxpb, it, first && first_value_name_on);
         break;
       case FildeshSxprotoFieldKind_NEST:
         write_sxpb_nest_entry_FildeshO(out, sxpb, it);
@@ -223,7 +224,8 @@ write_sxpb_field_body_FildeshO(
     return;
   }
 
-  if (kind == FildeshSxprotoFieldKind_ARRAY) {
+  if (kind == FildeshSxprotoFieldKind_ARRAY ||
+      kind == FildeshSxprotoFieldKind_MANYOF) {
     putstrlit_FildeshO(out, " (())");
   }
   else if (kind == FildeshSxprotoFieldKind_DICT) {
@@ -273,7 +275,7 @@ write_sxpb_named_field_FildeshO(
     putstrlit_FildeshO(out, "((");
     print_sxpb_atom_FildeshO(out, name);
     putc_FildeshO(out, ')');
-    write_sxpb_field_body_FildeshO(out, sxpb, it, e->field_kind);
+    write_sxpb_entries_FildeshO(out, sxpb, it, ' ', true, e->field_kind);
     putc_FildeshO(out, ')');
     return;
   }
