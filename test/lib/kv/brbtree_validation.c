@@ -4,9 +4,46 @@
 #include "src/lib/kv/bstree.h"
 
 
+static void validate_shape(const FildeshKV* map, size_t x) {
+  size_t l, r;
+  assert(kexists_FildeshKVE(&map->at[x]));
+  if (IsBroadLeaf(x)) {return;}
+  l = SplitOf(x, 0);
+  r = SplitOf(x, 1);
+  if (Nullish(r)) {
+    assert(Nullish(l) && (IsRoot(x) || RedColorOf(x)));
+    return;
+  }
+  assert(JointOf(r) == x);
+  if (!Nullish(l)) {
+    assert(l != r && JointOf(l) == x);
+    validate_shape(map, l);
+  }
+  validate_shape(map, r);
+  if (RedColorOf(r) && IsLeaf(r)) {
+    assert(!RedColorOf(x));
+    if (IsBroadLeaf(r)) {
+      assert(Nullish(l));
+    }
+    else {
+      assert(map->at[r].size > FildeshKVE_splitksize_max);
+      assert(Nullish(l) || (RedColorOf(l) && IsLeaf(l) && !IsBroadLeaf(l)));
+    }
+  }
+  else if (Nullish(l)) {
+    /* The four-entry case is unbalanced with a three-entry RHS black subtree.*/
+    assert(IsRoot(x) && !RedColorOf(x) && !RedColorOf(r) && !IsLeaf(r));
+    assert(!Nullish(SplitOf(r, 0)) || IsBroadLeaf(SplitOf(r, 1)));
+    assert(RedColorOf(SplitOf(r, 1)) && IsLeaf(SplitOf(r, 1)));
+  }
+  else {
+    assert(!RedColorOf(l) || !IsLeaf(l));
+  }
+}
+
 /** Verify that the map is fairly compact.
  *
- * As long as keys are small enough, our broaadleaf red-black tree
+ * As long as keys are small enough, our broadleaf red-black tree
  * makes sure to keep a node/entry ratio less than 75% in every subtree.
  *
  * In terms of compression factor, this means that a broadleaf red-black tree
@@ -21,6 +58,10 @@ validate_FildeshKV_BRBTREE(const FildeshKV* map)
   size_t id_count = 0;
   size_t node_count = 0;
   FildeshKV_id_t id;
+  if (map->freelist_head != 0) {
+    assert(IsRoot(0));
+    validate_shape(map, 0);
+  }
 
   for (id = first_FildeshKV(map);
        !fildesh_nullid(id);
@@ -44,8 +85,8 @@ validate_FildeshKV_BRBTREE(const FildeshKV* map)
     }
   }
 
+  /* Validate red-black tree rules except in the special four-entry case.*/
   if (id_count != 4) {
-    /* Size-4 case is off-balance.*/
     validate_FildeshKV_RBTREE(map);
   }
 }

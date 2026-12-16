@@ -138,19 +138,12 @@ static FildeshKV_id_t insert_0_root4_sblack(FildeshKV* map, size_t b, const Fild
   NullifySplit(y, 0);
   LocalSwap(&b, &x);
 
-  w = empty_add_FildeshKV_BSTREE(map);
-  map->at[w] = *e;
-
   ColorBlack(x);
   NullifyJoint(x);
-  Join(x, 0, w);
+  Join(x, 0, b);
   Join(x, 1, y);
-
-  ColorRed(b);
-  Join(w, 1, b);
-  NullifySplit(b, 0);
   NullifySplit(b, 1);
-  return 2*w;
+  return insert_0_root1_sblack(map, b, e);
 }
 
 /** Standard. Left.**/
