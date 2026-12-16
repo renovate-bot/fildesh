@@ -69,7 +69,7 @@ static FildeshKV_id_t insert_0_root1_sblack(FildeshKV* map, size_t y, const Fild
       e->size > FildeshKVE_splitksize_max)
   {
     size_t x = empty_add_FildeshKV_BSTREE(map);
-    map->at[x] = *e;
+    copy_kv_FildeshKVE(&map->at[x], e);
     SubJoin(&y, &x);
     Join(x, 1, y);
     ColorRed(y);
@@ -84,7 +84,7 @@ static FildeshKV_id_t insert_1_root1_sblack(FildeshKV* map, size_t y, const Fild
       e->size > FildeshKVE_splitksize_max)
   {
     size_t x = empty_add_FildeshKV_BSTREE(map);
-    map->at[x] = *e;
+    copy_kv_FildeshKVE(&map->at[x], e);
     Join(y, 1, x);
     ColorRed(x);
     return 2*x;

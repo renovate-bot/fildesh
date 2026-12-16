@@ -46,6 +46,9 @@ NEXT_FUZZ_DATA
 /* Coverage in insert_2_d2_sred().*/
 { 1, 201, 202 }
 NEXT_FUZZ_DATA
+/* Coverage in insert_0_root1_sblack().*/
+{ 201, 203, 204, 205, 206, 207, 208, 202 }
+NEXT_FUZZ_DATA
 /* Coverage in insert_0_root3_sblack().*/
 { 2, 3, 4, 1 }
 NEXT_FUZZ_DATA
