@@ -57,7 +57,16 @@ validate_FildeshKV_BRBTREE(const FildeshKV* map)
   bool all_keys_small_enough = true;
   size_t id_count = 0;
   size_t node_count = 0;
+  size_t free_count = 0;
+  const size_t capacity = fildesh_size_of_lgcount(1, map->allocated_lgcount);
   FildeshKV_id_t id;
+  size_t i;
+
+  for (i = map->freelist_head; i != capacity; i = map->at[i].joint) {
+    assert(i < capacity && !kexists_FildeshKVE(&map->at[i]));
+    free_count += 1;
+    assert(free_count <= capacity);
+  }
   if (map->freelist_head != 0) {
     assert(IsRoot(0));
     validate_shape(map, 0);
@@ -76,6 +85,7 @@ validate_FildeshKV_BRBTREE(const FildeshKV* map)
       all_keys_small_enough = false;
     }
   }
+  assert(free_count + node_count == capacity);
   if (id_count > 1 && all_keys_small_enough) {
     /* Guarantee 25% compression.*/
     assert(4*node_count <= 3*id_count);

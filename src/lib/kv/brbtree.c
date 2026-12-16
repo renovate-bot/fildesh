@@ -368,6 +368,7 @@ static FildeshKVE rsh_d3(FildeshKV* map, size_t b) {
     const size_t x = SplitOf(b, 0);
     fuse_FildeshKVE(&map->at[b], 0, &map->at[x]);
     reclaim_element_FildeshKV_SINGLE_LIST(map, x);
+    reclaim_element_FildeshKV_SINGLE_LIST(map, y);
   }
   else {
     const size_t x = SplitOf(b, 0);
